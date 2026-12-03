@@ -15,6 +15,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 ### Fixed
 
 - Fix escalation form and history links using the configured application URL instead of the current host
+- Fix ticket status after escalation not matching the configured status (e.g. "Pending" set the ticket to "Solved"); the "Ticket status after an escalation" setting saved under GLPI 11 must be selected again
 
 ## [2.10.9] - 2026-11-05
 
