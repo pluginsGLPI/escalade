@@ -187,14 +187,7 @@ class PluginEscaladeConfig extends CommonDBTM
                 return [];
         }
 
-        $tab[PluginEscaladeTicket::MANAGED_BY_CORE] = __s("Default (not managed by plugin)", "escalade");
-
-        $i = 1;
-        foreach ($item->getAllStatusArray(false) as $status) {
-            $tab[$i] = $status;
-            $i++;
-        }
-
-        return $tab;
+        return [PluginEscaladeTicket::MANAGED_BY_CORE => __s("Default (not managed by plugin)", "escalade")]
+            + $item->getAllStatusArray(false);
     }
 }

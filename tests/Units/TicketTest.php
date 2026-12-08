@@ -41,6 +41,7 @@ use Group_Ticket;
 use Group_User;
 use ITILCategory;
 use PluginEscaladeTicket;
+use PluginEscaladeConfig;
 use Rule;
 use RuleCommonITILObject;
 use SLA;
@@ -849,7 +850,7 @@ final class TicketTest extends EscaladeTestCase
         // Create a ticket template with mandatory requester field
         $template = $this->createItem('TicketTemplate', [
             'name' => 'Template with mandatory requester',
-            'entities_id' => 0,
+            'entities_id' => $this->getTestRootEntity(true),
             'is_recursive' => 1,
         ]);
         $template_id = $template->getID();
@@ -866,7 +867,7 @@ final class TicketTest extends EscaladeTestCase
             'name' => 'Category with mandatory template',
             'tickettemplates_id_incident' => $template_id,
             'is_incident' => 1,
-            'entities_id' => 0,
+            'entities_id' => $this->getTestRootEntity(true),
             'is_recursive' => 1,
         ]);
         $category_id = $category->getID();
@@ -876,7 +877,7 @@ final class TicketTest extends EscaladeTestCase
             'name' => 'test_requester',
             'realname' => 'Test Requester',
             'firstname' => 'User',
-            '_entities_id' => 0,
+            '_entities_id' => $this->getTestRootEntity(true),
             '_profiles_id' => 4,
         ]);
         $user_id = $user->getID();
@@ -888,7 +889,7 @@ final class TicketTest extends EscaladeTestCase
             'itilcategories_id' => $category_id,
             '_users_id_requester' => [$user_id],
             'status' => CommonITILObject::ASSIGNED,
-            'entities_id' => 0,
+            'entities_id' => $this->getTestRootEntity(true),
         ]);
         $ticket_id = $ticket->getID();
 
@@ -909,7 +910,7 @@ final class TicketTest extends EscaladeTestCase
         // Create a solution type
         $solution_type = $this->createItem('SolutionType', [
             'name' => 'Test solution type',
-            'entities_id' => 0,
+            'entities_id' => $this->getTestRootEntity(true),
             'is_recursive' => 1,
         ]);
         $solution_type_id = $solution_type->getID();
@@ -978,7 +979,7 @@ final class TicketTest extends EscaladeTestCase
         // Create a ticket template with mandatory requester field
         $template = $this->createItem('TicketTemplate', [
             'name' => 'Test template for assign me',
-            'entities_id' => 0,
+            'entities_id' => $this->getTestRootEntity(true),
             'is_recursive' => 1,
         ]);
         $template_id = $template->getID();
@@ -997,7 +998,7 @@ final class TicketTest extends EscaladeTestCase
             'name' => 'Test category for assign me',
             'tickettemplates_id_incident' => $template_id,
             'is_incident' => 1,
-            'entities_id' => 0,
+            'entities_id' => $this->getTestRootEntity(true),
             'is_recursive' => 1,
         ]);
         $category_id = $category->getID();
@@ -1007,7 +1008,7 @@ final class TicketTest extends EscaladeTestCase
         $requester = $this->createItem('User', [
             'name' => 'requester_test',
             'firstname' => 'Requester',
-            '_entities_id' => 0,
+            '_entities_id' => $this->getTestRootEntity(true),
             '_profiles_id' => 4,
         ]);
         $requester_id = $requester->getID();
@@ -1020,7 +1021,7 @@ final class TicketTest extends EscaladeTestCase
             'itilcategories_id' => $category_id,
             '_users_id_requester' => [$requester_id],
             'status' => CommonITILObject::INCOMING,
-            'entities_id' => 0,
+            'entities_id' => $this->getTestRootEntity(true),
         ]);
         $ticket_id = $ticket->getID();
         $this->assertGreaterThan(0, $ticket_id);
@@ -1142,7 +1143,7 @@ final class TicketTest extends EscaladeTestCase
         // Create a ticket template with mandatory requester field
         $template = $this->createItem('TicketTemplate', [
             'name' => 'Test template for history button',
-            'entities_id' => 0,
+            'entities_id' => $this->getTestRootEntity(true),
             'is_recursive' => 1,
         ]);
         $template_id = $template->getID();
@@ -1161,7 +1162,7 @@ final class TicketTest extends EscaladeTestCase
             'name' => 'Test category for history button',
             'tickettemplates_id_incident' => $template_id,
             'is_incident' => 1,
-            'entities_id' => 0,
+            'entities_id' => $this->getTestRootEntity(true),
             'is_recursive' => 1,
         ]);
         $category_id = $category->getID();
@@ -1171,7 +1172,7 @@ final class TicketTest extends EscaladeTestCase
         $requester = $this->createItem('User', [
             'name' => 'requester_history_test',
             'firstname' => 'Requester',
-            '_entities_id' => 0,
+            '_entities_id' => $this->getTestRootEntity(true),
             '_profiles_id' => 4,
         ]);
         $requester_id = $requester->getID();
@@ -1180,7 +1181,7 @@ final class TicketTest extends EscaladeTestCase
         // Create first escalation group
         $group1 = $this->createItem('Group', [
             'name' => 'First escalation group',
-            'entities_id' => 0,
+            'entities_id' => $this->getTestRootEntity(true),
             'is_recursive' => 1,
             'is_assign' => 1,
         ]);
@@ -1190,7 +1191,7 @@ final class TicketTest extends EscaladeTestCase
         // Create second escalation group for history
         $group2 = $this->createItem('Group', [
             'name' => 'Second escalation group',
-            'entities_id' => 0,
+            'entities_id' => $this->getTestRootEntity(true),
             'is_recursive' => 1,
             'is_assign' => 1,
         ]);
@@ -1204,7 +1205,7 @@ final class TicketTest extends EscaladeTestCase
             'itilcategories_id' => $category_id,
             '_users_id_requester' => [$requester_id],
             'status' => CommonITILObject::INCOMING,
-            'entities_id' => 0,
+            'entities_id' => $this->getTestRootEntity(true),
         ]);
         $ticket_id = $ticket->getID();
         $this->assertGreaterThan(0, $ticket_id);
@@ -1691,5 +1692,17 @@ final class TicketTest extends EscaladeTestCase
             $output,
         );
         $this->assertStringContainsString('data-escalade-climb-form', $output);
+    }
+
+    public function testGenericStatusKeysAreStatusValues()
+    {
+        $statuses = PluginEscaladeConfig::getGenericStatus('Ticket');
+
+        $this->assertArrayHasKey(PluginEscaladeTicket::MANAGED_BY_CORE, $statuses);
+        foreach (Ticket::getAllStatusArray() as $status => $label) {
+            $this->assertSame($label, $statuses[$status]);
+        }
+
+        $this->assertCount(count(Ticket::getAllStatusArray()) + 1, $statuses);
     }
 }
