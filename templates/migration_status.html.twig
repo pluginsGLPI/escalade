@@ -130,7 +130,7 @@
                         <i class="ti ti-player-play me-1"></i>
                         {{ __('Simulate', 'escalade') }}
                     </button>
-                    <button type="submit" name="migrate" value="1" class="btn btn-primary" id="escalade-migrate" {{ can_migrate ? '' : 'disabled' }}>
+                    <button type="submit" name="migrate" value="1" class="btn btn-primary" id="escalade-migrate" data-confirm="{{ __('Migrate the group filter to MoreOptions?', 'escalade') }}" {{ can_migrate ? '' : 'disabled' }}>
                         <i class="ti ti-arrows-exchange me-1"></i>
                         {{ __('Migrate', 'escalade') }}
                     </button>
@@ -140,7 +140,7 @@
                 <div class="bg-light border border-secondary rounded p-3">
                     <div class="d-flex align-items-center justify-content-between">
                         <code id="escalade-migration-command" class="mb-0 flex-grow-1 bg-transparent">{{ migration_command }}</code>
-                        <button type="button" class="btn btn-sm btn-outline-secondary ms-3" id="escalade-copy-command" title="{{ __('Copy command', 'escalade') }}">
+                        <button type="button" class="btn btn-sm btn-outline-secondary ms-3" id="escalade-copy-command" title="{{ __('Copy command', 'escalade') }}" data-copy-label="{{ __('Copy') }}" data-copied-label="{{ __('Copied') }}">
                             <i class="ti ti-clipboard"></i>
                             {{ __('Copy') }}
                         </button>
@@ -159,21 +159,4 @@
     </div>
 </div>
 
-{% set escalade_migration_js %}
-    $('#escalade-migrate').on('click', function (event) {
-        if (!confirm({{ __('Migrate the group filter to MoreOptions?', 'escalade')|json_encode|raw }})) {
-            event.preventDefault();
-        }
-    });
-
-    $('#escalade-copy-command').on('click', function () {
-        const button = $(this);
-        navigator.clipboard.writeText($('#escalade-migration-command').text()).then(() => {
-            button.html('<i class="ti ti-check"></i> {{ __('Copied')|e('js') }}');
-            setTimeout(() => {
-                button.html('<i class="ti ti-clipboard"></i> {{ __('Copy')|e('js') }}');
-            }, 2000);
-        });
-    });
-{% endset %}
-{{ call('Html::scriptBlock', [escalade_migration_js])|raw }}
+{{ call('Html::script', ['/plugins/escalade/js/migration_status.js', {'version': constant('PLUGIN_ESCALADE_VERSION')}, false])|raw }}
