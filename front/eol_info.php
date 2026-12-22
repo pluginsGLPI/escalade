@@ -37,6 +37,13 @@ Html::header(
     'plugin',
 );
 
+<<<<<<< HEAD:front/eol_info.php
 (new PluginEscaladeEOLInfo())->showForm();
 
 Html::footer();
+=======
+// Read-only endpoint: release the session lock so that other requests are not serialized behind it.
+Session::writeClose();
+
+PluginEscaladeHistory::showCentralList();
+>>>>>>> 0992a40 (fix(core): Improve performance of the ticket form, the escalation history popup and the central Group View (#533)):ajax/central.php

@@ -30,9 +30,24 @@
 
 Session::checkRight(Config::$rightname, UPDATE);
 
+<<<<<<< HEAD:front/migration_status.php
 if (isset($_POST['migrate']) || isset($_POST['simulate'])) {
     PluginEscaladeEOLInfo::runMigration(isset($_POST['simulate']));
     Html::back();
+=======
+Session::checkLoginUser();
+
+if (isset($_REQUEST['tickets_id'])) {
+    $tickets_id = (int) $_REQUEST['tickets_id'];
+
+    $ticket = new Ticket();
+    $ticket->check($tickets_id, READ);
+
+    // Read-only endpoint: release the session lock so that other requests are not serialized behind it.
+    Session::writeClose();
+
+    PluginEscaladeHistory::getHistory($tickets_id);
+>>>>>>> 0992a40 (fix(core): Improve performance of the ticket form, the escalation history popup and the central Group View (#533)):ajax/history.php
 }
 
 Html::header(
