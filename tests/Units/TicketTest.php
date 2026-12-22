@@ -42,6 +42,7 @@ use Group_User;
 use ITILCategory;
 use PluginEscaladeTicket;
 use PluginEscaladeConfig;
+use PluginEscaladeHistory;
 use Rule;
 use RuleCommonITILObject;
 use SLA;
@@ -1692,6 +1693,35 @@ final class TicketTest extends EscaladeTestCase
             $output,
         );
         $this->assertStringContainsString('data-escalade-climb-form', $output);
+    }
+
+    public function testHistoryDoesNotOutputInlineScripts()
+    {
+        $this->initConfig(['show_history' => 1, 'use_filter_assign_group' => 0]);
+
+        $ticket = $this->createItem('Ticket', [
+            'name' => 'Test ticket for history output',
+            'content' => 'Content',
+            'entities_id' => 0,
+        ]);
+
+        // Stay under HISTORY_LIMIT: above it, the core modal adds its own script.
+        foreach (['history_1', 'history_2', 'history_3'] as $name) {
+            $this->createItem(PluginEscaladeHistory::class, [
+                'tickets_id' => $ticket->getID(),
+                'groups_id'  => $this->createGroup($name)->getID(),
+            ]);
+        }
+
+        foreach ([false, true] as $full_history) {
+            ob_start();
+            PluginEscaladeHistory::getHistory($ticket->getID(), $full_history);
+            $output = ob_get_clean();
+
+            $this->assertSame(2, substr_count($output, 'front/climb_group.php'));
+            $this->assertStringContainsString('/js/climb.js', $output);
+            $this->assertDoesNotMatchRegularExpression('/<script(?![^>]*\ssrc=)[^>]*>/i', $output);
+        }
     }
 
     public function testGenericStatusKeysAreStatusValues()

@@ -221,15 +221,14 @@ class PluginEscaladeHistory extends CommonDBTM
             echo "</div>";
         }
 
-        $rand = mt_rand();
-        echo sprintf("<div class='escalade' id='escalade-history-%d'>", $rand);
+        echo "<div class='escalade'>";
         //parse all lines
         foreach ($found as $hline) {
             echo "<div class='escalade_history'>";
 
             if (! $use_filter_assign_group || isset($filter_groups_id[$hline['groups_id']])) {
                 // Remplacement du lien par un formulaire
-                echo sprintf("<form action='%sfront/climb_group.php' method='GET' class='escalade-history-form'>", $plugin_dir);
+                echo sprintf("<form action='%sfront/climb_group.php' method='GET'>", $plugin_dir);
                 echo "<input type='hidden' name='tickets_id' value='" . (int) $tickets_id . "'>";
                 echo "<input type='hidden' name='groups_id' value='" . (int) $hline['groups_id'] . "'>";
                 echo "<button type='submit' title='" . __s("Reassign the ticket to group", "escalade") . "' class='btn btn-icon btn-sm btn-ghost-secondary'>
@@ -248,28 +247,6 @@ class PluginEscaladeHistory extends CommonDBTM
             }
 
             echo "</div>";
-        }
-
-        if (!$full_history && $found !== []) {
-            // Copy the ticket form values into every climb form, once for the whole widget.
-            // Not in the popup: it has neither jQuery nor the ticket form.
-            echo "<script>
-                $(function () {
-                    var inputs = $('#itil-form').serializeArray();
-                    $('#escalade-history-{$rand} form.escalade-history-form').each(function () {
-                        var asset_form = $(this);
-                        $.each(inputs, function(i, input) {
-                            if (input.name != '_actors') {
-                                asset_form.append($('<input>', {
-                                    type: 'hidden',
-                                    name: 'ticket_details[' + input.name + ']',
-                                    value: input.value
-                                }));
-                            }
-                        });
-                    });
-                });
-            </script>";
         }
 
         //In case there are more than 10 group changes, a popup can display historical
