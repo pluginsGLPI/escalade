@@ -65,6 +65,9 @@ final class TaskMessageTest extends EscaladeTestCase
         $user_test = $this->createItem('User', [
             'name' => 'Escalation Technician',
             'entities_id' => $this->getTestRootEntity(true),
+            // Core only accepts assignees allowed to own tickets in the entity of the ticket
+            '_profiles_id' => getItemByTypeName('Profile', 'Technician', true),
+            '_entities_id' => $this->getTestRootEntity(true),
         ]);
 
         $group_test = $this->createItem('Group', [

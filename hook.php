@@ -469,6 +469,10 @@ function plugin_escalade_item_purge($item)
         ]);
     }
 
+    if ($item instanceof Group_Ticket || $item instanceof Ticket_User) {
+        PluginEscaladeTicket::forgetPurgedActor($item);
+    }
+
     return true;
 }
 
