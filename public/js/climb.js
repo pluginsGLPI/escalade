@@ -38,7 +38,9 @@
             if (input.name != '_actors') {
                $('<input>', {
                   type: 'hidden',
-                  name: 'ticket_details[' + input.name + ']',
+                  // "field[]" must become "ticket_details[field][]": "ticket_details[field[]]" is
+                  // read by PHP as a "field[" key holding the last value only (multiple dropdowns, tags...)
+                  name: input.name.replace(/^([^[]+)/, 'ticket_details[$1]'),
                   value: input.value,
                }).appendTo(form);
             }
