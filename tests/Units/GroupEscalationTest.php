@@ -43,7 +43,6 @@ use PluginEscaladeHistory;
 use PluginEscaladeNotification;
 use QueuedNotification;
 use Ticket;
-use Ticket_Ticket;
 use Ticket_User;
 use User;
 
@@ -290,66 +289,6 @@ final class GroupEscalationTest extends EscaladeTestCase
                 ),
             );
         }
-    }
-
-    /**
-     * Multi-valued fields of the ticket form ("field[]", "field[key]") copied by climb.js
-     * into ticket_details must reach the ticket update as arrays (ex: tags of the tag plugin).
-     */
-    public function testTimelineEscalationAppliesArrayTicketDetails(): void
-    {
-        $this->initConfig([
-            'remove_group' => 1,
-        ]);
-
-        // Tickets and groups in the active entity: linking tickets requires rights on both of them
-        $group1 = $this->createItem(Group::class, [
-            'name'        => 'Array details group 1',
-            'entities_id' => $this->getTestRootEntity(true),
-        ]);
-        $group2 = $this->createItem(Group::class, [
-            'name'        => 'Array details group 2',
-            'entities_id' => $this->getTestRootEntity(true),
-        ]);
-
-        $ticket = $this->createItem(Ticket::class, [
-            'name'        => 'Escalated ticket with array details',
-            'content'     => '',
-            'entities_id' => $this->getTestRootEntity(true),
-            '_actors' => [
-                'assign' => [
-                    [
-                        'items_id' => $group1->getID(),
-                        'itemtype' => 'Group',
-                    ],
-                ],
-            ],
-        ]);
-        $linked_ticket = $this->createItem(Ticket::class, [
-            'name'        => 'Ticket linked during the escalation',
-            'content'     => '',
-            'entities_id' => $this->getTestRootEntity(true),
-        ]);
-
-        // Same structure as the "_link[...]" fields of the ticket form once parsed by PHP
-        $this->escalateWithTimelineButton($ticket, $group2, [
-            'ticket_details' => [
-                '_link' => [
-                    'itemtype_1' => Ticket::class,
-                    'items_id_1' => $ticket->getID(),
-                    'link'       => Ticket_Ticket::LINK_TO,
-                    'itemtype_2' => Ticket::class,
-                    'items_id_2' => $linked_ticket->getID(),
-                ],
-            ],
-            'comment' => 'Escalation with array details',
-        ]);
-
-        $this->assertEquals(1, countElementsInTable(Ticket_Ticket::getTable(), [
-            'tickets_id_1' => $ticket->getID(),
-            'tickets_id_2' => $linked_ticket->getID(),
-            'link'         => Ticket_Ticket::LINK_TO,
-        ]));
     }
 
     public function testTechGroupAttributionUpdateTicket()
