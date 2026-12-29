@@ -39,6 +39,27 @@ class PluginEscaladeTicket
 {
     public const MANAGED_BY_CORE = -1; // Status managed by core, not by plugin
 
+    /** Ticket whose actors are being updated */
+    private static ?Ticket $updated_ticket = null;
+
+    /**
+     * Escalade removes the previous assignees while core is still adding the new ones:
+     * drop them from the pending deletions of the ticket, or core warns that it cannot find them.
+     */
+    public static function forgetPurgedActor(Group_Ticket|Ticket_User $link): void
+    {
+        $ticket = self::$updated_ticket;
+        if (!$ticket instanceof Ticket || $ticket->getID() != $link->fields['tickets_id']) {
+            return;
+        }
+
+        $key = $link instanceof Group_Ticket ? '_groups_id_assign_deleted' : '_users_id_assign_deleted';
+        $ticket->input[$key] = array_filter(
+            $ticket->input[$key] ?? [],
+            static fn(array $actor): bool => $actor['id'] != $link->getID(),
+        );
+    }
+
     public static function pre_item_update(CommonDBTM $item)
     {
         // Only process escalation logic if we're dealing with actor assignments
@@ -50,6 +71,10 @@ class PluginEscaladeTicket
         // Rules-only pass triggered by processAfterAddGroup: skip escalade logic entirely.
         if (isset($item->input['_plugin_escalade_rules_only'])) {
             return $item;
+        }
+
+        if ($item instanceof Ticket) {
+            self::$updated_ticket = $item;
         }
 
         // Special case: If we have _itil_assign without actortype, we need to distinguish between:

@@ -53,7 +53,12 @@ abstract class EscaladeTestCase extends DbTestCase
 {
     public function createGroup(string $group_name = 'TestGroup'): Group
     {
-        return $this->createItem(Group::class, ['name' => $group_name]);
+        // Recursive: core only accepts groups visible from the entity of the ticket
+        return $this->createItem(Group::class, [
+            'name'         => $group_name,
+            'entities_id'  => 0,
+            'is_recursive' => 1,
+        ]);
     }
 
     /**
