@@ -21,6 +21,7 @@ and this project adheres to [Semantic Versioning](http://semver.org/).
 - Improve performance: no plugin SQL query on pages that do not use it, static JavaScript files instead of PHP-generated scripts, bounded escalation history queries, new index on `glpi_plugin_escalade_histories`
 - Load the central "escalated" ticket lists asynchronously
 - Fix `Invalid value found for actor` warnings logged when an escalation removes the previous group or technician
+- Fix tags (tag plugin) and other multiple values of the ticket form removed when escalating from the timeline
 
 ## [2.10.9] - 2026-11-05
 
